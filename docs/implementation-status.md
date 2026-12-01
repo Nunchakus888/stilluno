@@ -33,7 +33,13 @@
 
 ## CI 与真机
 
-[首轮 GitHub Actions](https://github.com/Nunchakus888/stilluno/actions/runs/46683297607) 对代码提交 `7149709` 执行验证：Node 类型检查、33 项测试与跨模块 demo 已通过。macOS Swift 互通、iOS 模拟器构建以及官方 PIR Release 构建/基础协议 smoke 正在执行或排队，最终结果继续回填。
+[首轮 GitHub Actions](https://github.com/Nunchakus888/stilluno/actions/runs/46683297607) 对代码提交 `7149709` 的结果：
+
+- Node 类型检查、33 项测试与跨模块 demo 已通过。
+- [官方 PIR 构建与协议检查](https://github.com/Nunchakus888/stilluno/actions/runs/46683297607/job/142770282567) 已通过：macOS 26.7.2 / Apple Swift 6.3.3，两个 Release binary 实际构建，生成 1 个 shard，处理器自带 5 次验证均返回 1 条，服务实际启动并通过 issuer/query 授权边界检查。
+- iOS job 在开始编译前因 GitHub ARM64 runner 容量不足取消，没有 Swift 编译日志。CI 已切到标准 `macos-26-intel` 并固定 Xcode 26.6，继续完成 Swift 互通与模拟器构建；最终结果仍待回填。
+
+PIR 实测输入是 1 条 synthetic `.invalid` 规则，不包含 Apple onboarding key，也没有完成 iPhone 真机过滤。后续仅修改 iOS 文件时，CI 不重复构建不受影响的 PIR；规则、Schema、基础设施、依赖锁或 CI 设置变化仍触发 PIR 完整检查。
 
 当前执行环境没有 Xcode、Swift 或 iPhone；尚未进行真机过滤、真实 Apple 购买、OHTTP relay 分发和生产容量测试。测试中的权益业务桩仅用于隔离业务逻辑，不作为 Apple 购买成功的证据。
 

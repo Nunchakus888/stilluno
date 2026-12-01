@@ -34,7 +34,7 @@ apps/ios/
 
 ## 生成、测试、编译
 
-需要含 iOS 26 SDK 的 Xcode 26；CI 使用 `macos-26`。XcodeGen 工程语法要求版本至少 2.44，根 CI 固定实际下载版本并记录工具输出。
+需要含 iOS 26 SDK 的 Xcode 26；CI 使用标准 `macos-26-intel` runner，并固定 `DEVELOPER_DIR` 为 Xcode 26.6；这避免本轮遇到的 ARM64 托管容量不足。XcodeGen 工程语法要求版本至少 2.44，根 CI 固定实际下载版本并记录工具输出。
 
 在仓库根目录执行：
 
