@@ -1,5 +1,7 @@
 # Stilluno · 静一
 
+[![CI](https://github.com/Nunchakus888/stilluno/actions/workflows/ci.yml/badge.svg)](https://github.com/Nunchakus888/stilluno/actions/workflows/ci.yml)
+
 **让常用 App 少一点打扰。** 面向 iPhone 的广告过滤与规则维护项目。
 
 Stilluno 将规则编译、签名分发与原生 iOS 客户端连接起来。用户侧以一个 App、全局启停和更新状态为中心；开发侧维护规则来源、验证证据与兼容性。

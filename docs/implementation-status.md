@@ -33,7 +33,7 @@
 
 ## CI 与真机
 
-GitHub Actions 设置 Node 检查、macOS Swift 互通测试和 iOS 模拟器构建，以及官方 PIR Release 构建/基础协议 smoke。首次执行结果尚待回填。
+[首轮 GitHub Actions](https://github.com/Nunchakus888/stilluno/actions/runs/46683297607) 对代码提交 `7149709` 执行验证：Node 类型检查、33 项测试与跨模块 demo 已通过。macOS Swift 互通、iOS 模拟器构建以及官方 PIR Release 构建/基础协议 smoke 正在执行或排队，最终结果继续回填。
 
 当前执行环境没有 Xcode、Swift 或 iPhone；尚未进行真机过滤、真实 Apple 购买、OHTTP relay 分发和生产容量测试。测试中的权益业务桩仅用于隔离业务逻辑，不作为 Apple 购买成功的证据。
 

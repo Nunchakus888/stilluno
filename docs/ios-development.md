@@ -73,7 +73,7 @@ xcodebuild -project Stilluno.xcodeproj -scheme Stilluno \
 
 默认 App ID 为 `com.stilluno.app`，扩展为 `com.stilluno.app.filter`，对应官方示例的 use case 为 `com.stilluno.app.url.filtering`。这些只是开发占位标识，实际服务必须与自己的 App ID 匹配。
 
-`.xcconfig` 把 `//` 作为注释，因此模板通过 `https:$(STILLUNO_SLASH)$(STILLUNO_SLASH)...` 写 URL。不要直接粘贴含 `//` 的值导致构建设置截断。Base64 公钥若含 `/`，也可把每个 `/` 写成 `$(STILLUNO_SLASH)`，构建时会还原；开发 token 建议使用脚本生成的随机十六进制文本。
+`.xcconfig` 把 `//` 作为注释，因此模板通过 `https:$(STILLUNO_SLASH)$(STILLUNO_SLASH)...` 写 URL。不要直接粘贴含 `//` 的值导致构建设置截断。Base64 公钥若含 `/`，也可把每个 `/` 写成 `$(STILLUNO_SLASH)`，构建时会还原；开发 token 使用 `infra/pir/.env` 内脚本生成的随机 base64url 文本，它不含 `/`。
 
 **开发 token 会进入本机 Debug App 的 Info.plist，不能作为秘密保管或付费鉴权方案。Release 构建始终拒绝这条开发鉴权路径。** 商业发行前，需要实现真实用户凭据交付、受控 issuer 适配、订阅权益验证／撤销与恢复购买，并验证它们与 Apple PIR／Privacy Pass 协议兼容。不能把长期共享 token 作为生产订阅凭证。TestFlight／App Store 还涉及 Apple URL Filter 服务登记与 OHTTP 接入，不能从本地调试成功推断发行链路已开通。
 
@@ -121,4 +121,4 @@ App 只向内置 CDN origin 发送无身份信息、无 Cookie 的 HTTPS GET。�
 - [Apple PIR sample：固定快照的系统变化说明](https://github.com/apple/pir-service-example/blob/00d107f46d587a889f0d5555034c02b8a71e2bdb/Sources/PIRService/PIRService.docc/OSChanges.md)
 - [Phosphor 固定快照](https://github.com/victorantos/Phosphor/tree/5279b196045f6a584b126a4e94437f5539ec8f33)：用于核实 ExtensionKit 工程声明与 API 调用形态；此 App 为独立实现，未 fork 其完整应用或采用其 iOS 27 解析扩展。
 
-上游完整固定版本、许可与 Bloom golden 来源见根目录 `UPSTREAMS.json` 和 `third_party/`。这份工程不会通过删减许可义务来实现商业分发。
+上游完整固定版本、许可与 Bloom golden 来源见根目录 [UPSTREAMS.json](../UPSTREAMS.json)、[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) 和 [Apple sample 许可](../packages/rules/licenses/Apple-Sample-Code.txt)。这份工程不会通过删减许可义务来实现商业分发。

@@ -2,7 +2,7 @@
 
 这里实际调用 Apple 官方 Swift 可执行文件，不重新实现 PIR、Privacy Pass 或明文 URL 查询。固定来源见 [upstream-lock.json](upstream-lock.json)。Apple 将该服务标注为**功能示例，不应直接生产运行**。
 
-先安装 Node 24、Git、macOS 15+ / Linux 上可兼容所锁依赖的 Swift 工具链。上游声明 Swift 6.1+；锁定依赖也可能有更高的编译器要求，应以 CI 实际构建结果为准。当前脚手架不自动改依赖来迁就旧工具链。
+先安装 Node 24、Git、macOS 15+ / Linux 上可兼容所锁依赖的 Swift 工具链。上游入口声明 Swift 6.1+，但当前锁定的 Hummingbird、Swift Protobuf 和 Swift Configuration 等依赖要求 Swift 6.2；因此使用 Swift 6.2 或更新版本（CI 会记录实际 Swift 版本），最终以实际构建结果为准。当前脚手架不自动改依赖来迁就旧工具链。
 
 从仓库根目录运行：
 
