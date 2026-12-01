@@ -72,7 +72,9 @@ struct HomeView: View {
                 if filter.isBusy { ProgressView().accessibilityLabel(Copy.text("正在处理", "Working")) }
             }
             Divider()
-            Toggle(isOn: Binding(get: { filter.desiredEnabled }, set: filter.requestEnabled)) {
+            Toggle(isOn: Binding(get: { filter.desiredEnabled }, set: { enabled in
+                filter.requestEnabled(enabled)
+            })) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Copy.text("全局过滤", "Global filtering")).font(.headline)
                     Text(Copy.text("随时暂停，恢复正常访问", "Pause whenever you need to restore access"))
@@ -150,7 +152,9 @@ struct HomeView: View {
             }
             Text(Copy.text("当前版本在 App 内检查更新。应用更新时可能短暂暂停过滤。", "This version checks for updates while the app is open. Applying an update may briefly pause filtering."))
                 .font(.caption).foregroundStyle(.secondary)
-            Button(action: filter.requestUpdate) {
+            Button {
+                filter.requestUpdate()
+            } label: {
                 Text(Copy.text("检查并准备规则", "Check and prepare rules"))
                     .frame(maxWidth: .infinity).padding(.vertical, 5)
             }
