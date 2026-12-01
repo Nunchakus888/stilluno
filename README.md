@@ -8,6 +8,10 @@ Stilluno 将规则编译、签名分发与原生 iOS 客户端连接起来。用
 
 > **当前为 v0.1 开发实现。** 仓库包含原生客户端源码、规则工具和服务端代码，尚不是可安装的 App Store 产品。默认示例不能启用系统过滤；真实广告效果、真机行为及分发资格需要独立验收。具体结果见 [开发状态](docs/implementation-status.md)。
 
+## 已通过的验证
+
+[代码提交 `4db4f32` 的 CI](https://github.com/Nunchakus888/stilluno/actions/runs/46692173354) 已通过：33 项 Node 测试、12 项 Swift 测试（包含真实 Node 签名工件互通），以及 iOS App 与过滤扩展的完整模拟器构建。Apple 官方 PIR 的 Release 构建、数据处理和基础协议检查也有[单独的成功记录](https://github.com/Nunchakus888/stilluno/actions/runs/46683297607/job/142770282567)。这些结果不替代真机广告效果与分发验收。
+
 ## 快速开始
 
 需要 Node.js 24 与 Git。在仓库根目录执行：

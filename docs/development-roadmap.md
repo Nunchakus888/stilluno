@@ -2,11 +2,11 @@
 
 本页定义后续验收目标；执行结果以 [开发状态](implementation-status.md) 为准。
 
-## M0：可复现的开发基线
+## M0：可复现的开发基线（已完成）
 
-规则 CLI 从原始输入生成 Bloom 与 PIR 数据，签名包可通过 Node/Swift 双向契约检查；控制面能原样分发工件；iOS App 与扩展可编译；Apple 官方 PIR 服务可从固定源码构建并运行基础协议检查。
+规则 CLI 从原始输入生成 Bloom 与 PIR 数据，签名包通过 Node 验签与 Node → Swift 互通检查；控制面能原样分发工件；iOS App 与扩展可编译；Apple 官方 PIR 服务可从固定源码构建并运行基础协议检查。
 
-验收证据：仓库 CI、测试日志、工件摘要。M0 不包含真实广告覆盖或 App Store 分发资格。
+验收证据已记录在 [开发状态](implementation-status.md)：33 项 Node 测试、12 项 Swift 测试、完整 App/扩展模拟器构建，以及官方 PIR 构建与协议检查均通过。M0 不包含真实广告覆盖或 App Store 分发资格。
 
 ## M1：一台 iPhone 的完整闭环
 
