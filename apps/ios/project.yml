@@ -6,7 +6,6 @@ options:
   xcodeVersion: "26.0"
   createIntermediateGroups: true
   developmentLanguage: en
-  knownRegions: [en, zh-Hans, Base]
 configs:
   Debug: debug
   Release: release

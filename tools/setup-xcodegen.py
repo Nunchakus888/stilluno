@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the pinned official XcodeGen binary for the macOS CI job."""
+"""Install the pinned official XcodeGen binary and its required setting presets."""
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path, PurePosixPath
@@ -13,29 +13,54 @@ URL = f"https://github.com/yonaskolb/XcodeGen/releases/download/{VERSION}/xcodeg
 SHA256 = "ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53"
 
 
+def install_archive(archive, prefix):
+    if len(archive) > 32 * 1024 * 1024 or sha256(archive).hexdigest() != SHA256:
+        raise ValueError("XcodeGen archive size or SHA-256 mismatch")
+    prefix = Path(prefix).resolve()
+    prefix.mkdir(parents=True, exist_ok=True)
+    with ZipFile(BytesIO(archive)) as bundle:
+        # XcodeGen locates defaults relative to its executable: ../share/xcodegen.
+        # A binary-only installation runs but silently omits essential build settings.
+        for entry in bundle.infolist():
+            path = PurePosixPath(entry.filename)
+            if entry.is_dir() or "__MACOSX" in path.parts:
+                continue
+            if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != "xcodegen":
+                raise ValueError("Unexpected XcodeGen archive layout")
+            relative = path.relative_to("xcodegen")
+            if relative.as_posix() == "LICENSE":
+                relative = PurePosixPath("share/xcodegen/LICENSE")
+            elif relative.parts[0] not in {"bin", "share"}:
+                continue
+            if entry.file_size > 64 * 1024 * 1024 or (entry.external_attr >> 16) & 0o170000 == 0o120000:
+                raise ValueError("Unexpected XcodeGen archive entry")
+            target = prefix.joinpath(*relative.parts)
+            if not target.resolve().is_relative_to(prefix):
+                raise ValueError("XcodeGen target escapes installation prefix")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(bundle.read(entry))
+            target.chmod(0o755 if relative.as_posix() == "bin/xcodegen" else 0o644)
+    presets = prefix / "share/xcodegen/SettingPresets"
+    for relative in ["base.yml", "Configs/debug.yml", "Configs/release.yml", "Platforms/iOS.yml"]:
+        if not (presets / relative).is_file():
+            raise ValueError(f"Missing required XcodeGen preset: {relative}")
+    executable = prefix / "bin/xcodegen"
+    if not executable.is_file():
+        raise ValueError("Missing XcodeGen executable")
+    return executable
+
+
 def main():
     if platform.system() != "Darwin":
         raise SystemExit("XcodeGen CI installer requires macOS")
     with urlopen(Request(URL, headers={"User-Agent": "Stilluno-CI"}), timeout=60) as response:
         archive = response.read(32 * 1024 * 1024 + 1)
-    if len(archive) > 32 * 1024 * 1024 or sha256(archive).hexdigest() != SHA256:
-        raise SystemExit("XcodeGen archive size or SHA-256 mismatch")
-    target_dir = Path(__file__).resolve().parent.parent / ".work" / "tools" / "bin"
-    target_dir.mkdir(parents=True, exist_ok=True)
-    with ZipFile(BytesIO(archive)) as bundle:
-        candidates = [entry for entry in bundle.infolist()
-                      if PurePosixPath(entry.filename).name == "xcodegen"
-                      and not entry.is_dir()
-                      and "__MACOSX" not in PurePosixPath(entry.filename).parts]
-        if len(candidates) != 1 or candidates[0].file_size > 64 * 1024 * 1024:
-            raise SystemExit("Unexpected XcodeGen archive layout")
-        target = target_dir / "xcodegen"
-        target.write_bytes(bundle.read(candidates[0]))
-        target.chmod(0o755)
+    prefix = Path(__file__).resolve().parent.parent / ".work" / "tools"
+    executable = install_archive(archive, prefix)
     if path_file := os.environ.get("GITHUB_PATH"):
         with open(path_file, "a", encoding="utf-8") as handle:
-            handle.write(str(target_dir) + "\n")
-    print(f"Installed XcodeGen {VERSION}: {target}")
+            handle.write(str(executable.parent) + "\n")
+    print(f"Installed XcodeGen {VERSION} with setting presets: {executable}")
 
 
 if __name__ == "__main__":
