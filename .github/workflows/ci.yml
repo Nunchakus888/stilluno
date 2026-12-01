@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  pull_request:
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Rules and control service
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run demo
+
+  ios:
+    name: Swift interop and iOS simulator build
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Generate real Node-signed interop fixture
+        run: npm run demo
+      - name: Install pinned XcodeGen
+        run: python3 tools/setup-xcodegen.py
+      - name: Record toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcodegen --version
+      - name: Verify Swift core and Node signature interoperability
+        run: swift test --package-path apps/ios/Packages/StillunoCore
+      - name: Generate iOS project
+        working-directory: apps/ios
+        run: xcodegen generate
+      - name: Build unsigned iOS simulator application and extension
+        working-directory: apps/ios
+        run: >-
+          xcodebuild -project Stilluno.xcodeproj -scheme Stilluno
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath ../../.work/DerivedData
+          CODE_SIGNING_ALLOWED=NO build
+
+  pir:
+    name: Pinned Apple PIR build and protocol smoke
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: swift --version
+      - name: Create isolated development configuration
+        run: node infra/pir/cli.mjs init
+      - name: Fetch fixed Apple source revisions
+        run: node infra/pir/cli.mjs fetch
+      - name: Build official service and database processor in Release
+        run: node infra/pir/cli.mjs build
+      - name: Compile one synthetic demonstration dataset
+        run: >-
+          node packages/rules/src/cli.ts build
+          --rules examples/demo-rule.json --channel development --out .work/pir-demo-build
+      - name: Process the same dataset with Apple's actual processor
+        run: node infra/pir/cli.mjs prepare .work/pir-demo-build
+      - name: Start the real PIR service and verify protocol endpoints
+        run: node infra/pir/cli.mjs smoke --start

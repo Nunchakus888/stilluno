@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "service": {
+    "url": "https://github.com/apple/pir-service-example.git",
+    "revision": "00d107f46d587a889f0d5555034c02b8a71e2bdb",
+    "directory": "pir-service-example",
+    "product": "PIRService",
+    "license": "Apache-2.0"
+  },
+  "processor": {
+    "url": "https://github.com/apple/swift-homomorphic-encryption.git",
+    "revision": "a791290fea39e0e3e5bf461ac2caeeda660d4916",
+    "directory": "swift-homomorphic-encryption",
+    "product": "PIRProcessDatabase",
+    "license": "Apache-2.0"
+  },
+  "dependencyResolution": "Each upstream's committed Package.resolved; --force-resolved-versions; reject drift",
+  "scope": "Local development only; official example is not production ready"
+}

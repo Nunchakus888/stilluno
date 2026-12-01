@@ -1,0 +1,7 @@
+Config/Local.xcconfig
+*.xcodeproj/
+DerivedData/
+build/
+.DS_Store
+**/.build/
+**/.swiftpm/

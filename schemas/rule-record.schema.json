@@ -1,0 +1,491 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "exampleOnly": {
+      "type": "boolean"
+    },
+    "ruleId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+    },
+    "engineProfile": {
+      "const": "apple-ios26-default-v1"
+    },
+    "scope": {
+      "const": "global"
+    },
+    "action": {
+      "const": "deny"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "verified",
+        "retired"
+      ]
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "semantics": {
+          "const": "apple_suburl",
+          "description": "Apple 子 URL 生成后参与 Bloom/PIR 集合查找；不是逐字符 exact URL、通配符或正则。"
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/appleKey"
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "semantics",
+        "keys"
+      ]
+    },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048
+          },
+          "sourceRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "contentSha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "licenseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "sourceId",
+          "sourceUrl",
+          "sourceRevision",
+          "contentSha256"
+        ]
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "pending",
+            "self_authored",
+            "open_source_license",
+            "written_permission"
+          ]
+        },
+        "evidenceRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "licenseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "status",
+        "basis"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "not": {
+                  "const": "pending"
+                }
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "reviewedBy",
+              "reviewedAt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "open_source_license"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "licenseId"
+            ]
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "reportRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "lastTestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+        },
+        "testedOSVersions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reportRef",
+              "lastTestedAt",
+              "reviewedBy",
+              "testedOSVersions"
+            ]
+          }
+        }
+      ]
+    },
+    "testedAppRefs": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 128,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+      },
+      "description": "人工维护的测试目录引用，不是 bundle ID 匹配、安装列表或运行时作用范围。"
+    },
+    "fixtures": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mustDeny": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/httpUrl"
+          }
+        },
+        "mustAllow": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/httpUrl"
+          }
+        }
+      },
+      "required": [
+        "mustDeny",
+        "mustAllow"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "retirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "retiredAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "reason",
+        "retiredAt"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "exampleOnly",
+    "ruleId",
+    "engineProfile",
+    "scope",
+    "action",
+    "status",
+    "match",
+    "provenance",
+    "authorization",
+    "evidence",
+    "testedAppRefs",
+    "fixtures",
+    "reason"
+  ],
+  "description": "单一全局规则的声明式记录。结构校验不能证明授权、匹配语义或真机效果。",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.example.invalid/schemas/rule-record.schema.json",
+  "title": "Managed ad blocking rule record v1",
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "httpUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "maxLength": 4096
+    },
+    "appleKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^[!-~]+$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "\\*"
+          },
+          {
+            "pattern": "^\\|"
+          },
+          {
+            "pattern": "://"
+          }
+        ]
+      },
+      "description": "Apple 规范化后的子 URL 键，不含 scheme；例如 ads.example.invalid/splash。完整规范化与子 URL 生成由适配器及真机验证负责。"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "exampleOnly": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "candidate"
+          },
+          "authorization": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          },
+          "evidence": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exampleOnly": {
+            "const": false
+          },
+          "authorization": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            }
+          },
+          "evidence": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "provenance": {
+            "items": {
+              "properties": {
+                "contentSha256": {
+                  "not": {
+                    "const": "0000000000000000000000000000000000000000000000000000000000000000"
+                  }
+                },
+                "sourceUrl": {
+                  "not": {
+                    "pattern": "\\.invalid(?:[/:?#]|$)"
+                  }
+                }
+              }
+            }
+          },
+          "match": {
+            "properties": {
+              "keys": {
+                "items": {
+                  "not": {
+                    "pattern": "\\.invalid(?:[/:?#]|$)"
+                  }
+                }
+              }
+            }
+          },
+          "fixtures": {
+            "properties": {
+              "mustDeny": {
+                "items": {
+                  "not": {
+                    "pattern": "\\.invalid(?:[/:?#]|$)"
+                  }
+                }
+              },
+              "mustAllow": {
+                "items": {
+                  "not": {
+                    "pattern": "\\.invalid(?:[/:?#]|$)"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "retired"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "retirement"
+        ]
+      }
+    }
+  ]
+}

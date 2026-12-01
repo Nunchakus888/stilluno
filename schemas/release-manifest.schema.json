@@ -1,0 +1,264 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "exampleOnly": {
+      "type": "boolean"
+    },
+    "channel": {
+      "enum": [
+        "development",
+        "beta",
+        "production"
+      ]
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "releaseId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "engineProfile": {
+      "const": "apple-ios26-default-v1"
+    },
+    "datasetHash": {
+      "$ref": "#/$defs/digest",
+      "description": "规范化集合的构建摘要，不是设备当前 PIR 版本的证明。"
+    },
+    "minClientBuild": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pirDeploymentRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$",
+      "description": "运维记录引用；不是 Apple 系统版本、查询路由或授权标识。"
+    },
+    "pir": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "serverOrigin": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 253,
+          "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "description": "固定 HTTPS origin：仅域名，无端口、路径、查询或片段；另与 App 内置及 Apple 已登记配置核对。"
+        },
+        "issuerOrigin": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 253,
+          "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "description": "固定 HTTPS origin：仅域名，无端口、路径、查询或片段；另与 App 内置及 Apple 已登记配置核对。"
+        }
+      },
+      "required": [
+        "serverOrigin",
+        "issuerOrigin"
+      ]
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bloom": {
+          "$ref": "#/$defs/artifact",
+          "description": "符合 Apple 官方示例字段和算法的 bloom.plist，含预筛选 data 和相关参数；验证后的原始 plist SHA-256 作为系统预筛选 tag。当前由 Node/TypeScript 编译器生成。"
+        },
+        "catalog": {
+          "$ref": "#/$defs/artifact"
+        }
+      },
+      "required": [
+        "bloom",
+        "catalog"
+      ]
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "signingKeyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    },
+    "compilerRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "规则编译器固定 Git commit，v1 使用 40 位十六进制 commit 标识。"
+    },
+    "sourceSnapshotHash": {
+      "$ref": "#/$defs/digest",
+      "description": "完整来源快照清单的 SHA-256，用于复现原始输入与授权链。"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "exampleOnly",
+    "channel",
+    "sequence",
+    "releaseId",
+    "engineProfile",
+    "datasetHash",
+    "minClientBuild",
+    "pirDeploymentRef",
+    "pir",
+    "artifacts",
+    "issuedAt",
+    "signingKeyId",
+    "compilerRevision",
+    "sourceSnapshotHash"
+  ],
+  "description": "本项目发布协议，不是 Apple 系统接口。签名独立存放，对 manifest 原始字节签名。",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.example.invalid/schemas/release-manifest.schema.json",
+  "title": "Managed filter release manifest v1",
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "pattern": "^https://[a-z0-9.-]+/releases/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$",
+          "not": {
+            "pattern": "(?:^|/)\\.\\.?(?:/|$)"
+          },
+          "description": "不可变版本工件地址；路径格式不能证明服务端真的不可变。"
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576,
+          "description": "本产品 v1 自定工件上限 1 MiB，不是 Apple 平台限制。"
+        }
+      },
+      "required": [
+        "url",
+        "sha256",
+        "bytes"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "exampleOnly": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "channel": {
+            "const": "development"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "beta",
+              "production"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exampleOnly": {
+            "const": false
+          },
+          "datasetHash": {
+            "not": {
+              "const": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          "pir": {
+            "properties": {
+              "serverOrigin": {
+                "not": {
+                  "pattern": "\\.invalid$"
+                }
+              },
+              "issuerOrigin": {
+                "not": {
+                  "pattern": "\\.invalid$"
+                }
+              }
+            }
+          },
+          "artifacts": {
+            "properties": {
+              "bloom": {
+                "properties": {
+                  "sha256": {
+                    "not": {
+                      "const": "0000000000000000000000000000000000000000000000000000000000000000"
+                    }
+                  },
+                  "url": {
+                    "not": {
+                      "pattern": "\\.invalid(?:[/:?#]|$)"
+                    }
+                  }
+                }
+              },
+              "catalog": {
+                "properties": {
+                  "sha256": {
+                    "not": {
+                      "const": "0000000000000000000000000000000000000000000000000000000000000000"
+                    }
+                  },
+                  "url": {
+                    "not": {
+                      "pattern": "\\.invalid(?:[/:?#]|$)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "compilerRevision": {
+            "not": {
+              "const": "0000000000000000000000000000000000000000"
+            }
+          },
+          "sourceSnapshotHash": {
+            "not": {
+              "const": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+// Copy to Local.xcconfig, then replace every example value.
+// The active developer team must provision both IDs and the App Group.
+DEVELOPMENT_TEAM = YOURTEAMID
+STILLUNO_APP_BUNDLE_ID = com.yourcompany.stilluno.dev
+STILLUNO_CHANNEL = development
+
+// Keep origins path-free. Use the slash build setting to avoid xcconfig comments.
+STILLUNO_PIR_ORIGIN = https:$(STILLUNO_SLASH)$(STILLUNO_SLASH)pir.example.invalid
+STILLUNO_ISSUER_ORIGIN = https:$(STILLUNO_SLASH)$(STILLUNO_SLASH)issuer.example.invalid
+STILLUNO_CDN_ORIGIN = https:$(STILLUNO_SLASH)$(STILLUNO_SLASH)cdn.example.invalid
+STILLUNO_SIGNING_KEY_ID = development-key-1
+STILLUNO_SIGNING_PUBLIC_KEY_BASE64 = REPLACE_WITH_32_BYTE_PUBLIC_KEY_IN_BASE64
+
+// Debug + development only. Release builds always reject this credential mode.
+// Match the private developer token in infra/pir/.env. Never share it or sell it.
+STILLUNO_ALLOW_DEVELOPMENT_TOKEN = YES
+STILLUNO_DEVELOPMENT_PIR_TOKEN = REPLACE_WITH_PRIVATE_RANDOM_DEVELOPMENT_TOKEN

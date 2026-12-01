@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "exampleOnly": true,
+  "channel": "development",
+  "sequence": 1,
+  "releaseId": "demo-001",
+  "engineProfile": "apple-ios26-default-v1",
+  "datasetHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "minClientBuild": 1,
+  "pirDeploymentRef": "demo-not-deployed",
+  "pir": {
+    "serverOrigin": "https://pir.example.invalid",
+    "issuerOrigin": "https://issuer.example.invalid"
+  },
+  "artifacts": {
+    "bloom": {
+      "url": "https://rules.example.invalid/releases/demo-001/bloom.plist",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1
+    },
+    "catalog": {
+      "url": "https://rules.example.invalid/releases/demo-001/catalog.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1
+    }
+  },
+  "issuedAt": "2026-12-01T00:00:00Z",
+  "signingKeyId": "demo-no-signature",
+  "compilerRevision": "0000000000000000000000000000000000000000",
+  "sourceSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000"
+}

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "exampleOnly": true,
+  "engineProfile": "apple-ios26-default-v1",
+  "semantics": "apple_suburl",
+  "status": "not_run",
+  "purpose": "拟执行语义用例；desiredVerdict 是产品期望，不是已验证的 Apple 行为。失败时拒绝或收窄候选，不静默扩大规则。",
+  "cases": [
+    {
+      "id": "same-url",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ads.example.invalid/splash",
+      "desiredVerdict": "deny",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "输入是去除 scheme 的 Apple 子 URL 键；请求 URL 保留 https://。验证规范化与当前 OS 生成行为一致。"
+    },
+    {
+      "id": "host-case",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ADS.example.invalid/splash",
+      "desiredVerdict": "deny",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "验证主机名大小写规范化。"
+    },
+    {
+      "id": "sibling-path",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ads.example.invalid/content",
+      "desiredVerdict": "allow",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "同主机正常内容不得被扩大封禁。"
+    },
+    {
+      "id": "path-case",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ads.example.invalid/Splash",
+      "desiredVerdict": "allow",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "不能把整条 URL 统一转小写；此期望须经实际引擎验证。"
+    },
+    {
+      "id": "query-variation",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ads.example.invalid/splash?campaign=demo",
+      "desiredVerdict": "deny",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "验证 query 变体，不可用正则语义推断。"
+    },
+    {
+      "id": "shared-parent",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://api.example.invalid/login",
+      "desiredVerdict": "allow",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "共享上级域名的正常登录请求。"
+    },
+    {
+      "id": "encoded-path",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ads.example.invalid/%73plash",
+      "desiredVerdict": "deny",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "验证百分号编码；未通过前不能承诺此变体覆盖。"
+    },
+    {
+      "id": "global-scope",
+      "datasetKeys": [
+        "ads.example.invalid/splash"
+      ],
+      "requestUrl": "https://ads.example.invalid/splash",
+      "desiredVerdict": "deny",
+      "observedVerdict": null,
+      "verificationStatus": "pending",
+      "notes": "由两个自建 URLSession 测试客户端请求同一 URL；testedAppRefs 不参与运行时匹配。",
+      "contexts": [
+        "synthetic-client-a",
+        "synthetic-client-b"
+      ]
+    }
+  ]
+}

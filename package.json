@@ -1,0 +1,19 @@
+{
+  "name": "stilluno",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stilluno — managed ad filtering for iOS",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/rules",
+    "services/control"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present && node --test infra/pir/test.mjs",
+    "check": "npm run check --workspaces --if-present && node --check tools/demo.mjs && node --check infra/pir/cli.mjs",
+    "demo": "node tools/demo.mjs"
+  }
+}

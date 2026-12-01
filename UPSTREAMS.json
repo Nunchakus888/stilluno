@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01",
+  "purpose": "architecture-and-code-review-baseline-not-complete-dependency-lock",
+  "repositories": [
+    {
+      "name": "victorantos/Phosphor",
+      "url": "https://github.com/victorantos/Phosphor",
+      "commit": "5279b196045f6a584b126a4e94437f5539ec8f33",
+      "license": "MIT",
+      "use": "selective-client-reference",
+      "builtInRuleLicenses": "review-separately",
+      "compiledHere": false
+    },
+    {
+      "name": "apple/pir-service-example",
+      "url": "https://github.com/apple/pir-service-example",
+      "commit": "00d107f46d587a889f0d5555034c02b8a71e2bdb",
+      "license": "Apache-2.0",
+      "use": "protocol-and-server-reference-requires-production-hardening",
+      "compiledHere": false
+    },
+    {
+      "name": "apple/swift-homomorphic-encryption",
+      "url": "https://github.com/apple/swift-homomorphic-encryption",
+      "commit": "a791290fea39e0e3e5bf461ac2caeeda660d4916",
+      "license": "Apache-2.0",
+      "use": "PIR database processor; matches service committed Package.resolved",
+      "compiledHere": false
+    },
+    {
+      "name": "apple/app-store-server-library-node",
+      "url": "https://github.com/apple/app-store-server-library-node",
+      "commit": null,
+      "license": "MIT",
+      "use": "official signed transaction/notification verification and App Store Server API; npm integrity in package-lock.json",
+      "compiledHere": false,
+      "version": "3.1.0"
+    }
+  ],
+  "officialSamples": [
+    {
+      "name": "SimpleURLFilter-and-BloomFilterTool",
+      "url": "https://developer.apple.com/documentation/networkextension/filtering-traffic-by-url",
+      "archiveSha256": "f77eb013b334790a6e42c44f529170119588d2c90f9cc97a7b44d6519cd310d2",
+      "action": "algorithm-and-golden-reference; see packages/rules/licenses/Apple-Sample-Code.txt",
+      "archiveUrl": "https://docs-assets.developer.apple.com/published/ab6517c07cf8/FilteringTrafficByURL.zip"
+    }
+  ]
+}

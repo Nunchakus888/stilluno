@@ -1,0 +1,72 @@
+name: Stilluno
+options:
+  minimumXcodeGenVersion: 2.44.0
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  knownRegions: [en, zh-Hans, Base]
+configs:
+  Debug: debug
+  Release: release
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.1.0"
+    GENERATE_INFOPLIST_FILE: NO
+    TARGETED_DEVICE_FAMILY: "1,2"
+packages:
+  StillunoCore:
+    path: Packages/StillunoCore
+targets:
+  Stilluno:
+    type: application
+    platform: iOS
+    sources:
+      - Stilluno
+      - Shared
+    dependencies:
+      - package: StillunoCore
+      - target: StillunoFilterExtension
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STILLUNO_APP_BUNDLE_ID)
+        INFOPLIST_FILE: Stilluno/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Stilluno/Stilluno.entitlements
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+  StillunoFilterExtension:
+    type: extensionkit-extension
+    platform: iOS
+    sources:
+      - FilterExtension
+      - Shared
+    dependencies:
+      - package: StillunoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STILLUNO_EXTENSION_BUNDLE_ID)
+        INFOPLIST_FILE: FilterExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FilterExtension/StillunoFilter.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+schemes:
+  Stilluno:
+    build:
+      targets:
+        Stilluno: all
+        StillunoFilterExtension: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    archive:
+      config: Release

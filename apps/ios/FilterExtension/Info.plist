@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleDisplayName</key><string>Stilluno Filter</string>
+  <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+  <key>CFBundlePackageType</key><string>XPC!</string>
+  <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+  <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+  <key>EXAppExtensionAttributes</key><dict><key>EXExtensionPointIdentifier</key><string>com.apple.networkextension.url-filter-control</string></dict>
+  <key>NSPIRConfiguration</key><dict>
+    <key>PIRServerURL</key><string>$(STILLUNO_PIR_ORIGIN)</string>
+    <key>PrivacyPassIssuerURL</key><string>$(STILLUNO_ISSUER_ORIGIN)</string>
+  </dict>
+  <key>StillunoConfiguration</key><dict>
+    <key>Channel</key><string>$(STILLUNO_CHANNEL)</string>
+    <key>PIRServerOrigin</key><string>$(STILLUNO_PIR_ORIGIN)</string>
+    <key>IssuerOrigin</key><string>$(STILLUNO_ISSUER_ORIGIN)</string>
+    <key>CDNOrigin</key><string>$(STILLUNO_CDN_ORIGIN)</string>
+    <key>AppGroup</key><string>$(STILLUNO_APP_GROUP)</string>
+    <key>ExtensionBundleIdentifier</key><string>$(STILLUNO_EXTENSION_BUNDLE_ID)</string>
+    <key>SigningKeyID</key><string>$(STILLUNO_SIGNING_KEY_ID)</string>
+    <key>SigningPublicKeyBase64</key><string>$(STILLUNO_SIGNING_PUBLIC_KEY_BASE64)</string>
+  </dict>
+</dict></plist>

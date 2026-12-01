@@ -1,0 +1,122 @@
+import { resolve } from 'node:path';
+import { assert, ENGINE_PROFILE, MAX_ARTIFACT_BYTES, channelOf } from './types.ts';
+import type { Channel } from './types.ts';
+import { object, exactKeys, jsonBytes, strictJSON } from './json.ts';
+import { readInside, safeRelative, sha256, writeNew, makeNewDirectory } from './files.ts';
+import { loadRules, validateRule, canonicalDataset, pirInput } from './rules.ts';
+import type { RuleInput } from './rules.ts';
+import { bloomPlist, createBloom } from './bloom.ts';
+
+export interface Snapshot {
+  schemaVersion: 1;
+  rules: Array<{ ruleId: string; path: string; sha256: string }>;
+  evidence: Array<{ path: string; sha256: string; bytes: number }>;
+  provenance: Array<{ ruleId: string; sources: RuleInput['rule']['provenance'] }>;
+}
+
+export interface BuildMetadata {
+  schemaVersion: 1; channel: Channel; exampleOnly: boolean;
+  engineProfile: typeof ENGINE_PROFILE; ruleCount: number; keyCount: number;
+  datasetHash: string; sourceSnapshotHash: string;
+  bloomCompiler: 'apple-sample-typescript-v1';
+  murmurSeed: number; falsePositiveTolerance: 0.001;
+  fixtureStatus: 'not_executed_by_compiler';
+}
+
+export interface Built {
+  metadata: BuildMetadata;
+  files: Map<string, Buffer>;
+}
+
+async function compile(inputs: RuleInput[], channel: Channel, murmurSeed: number, evidenceRoot?: string): Promise<Built> {
+  inputs = [...inputs].sort((a, b) => a.rule.ruleId < b.rule.ruleId ? -1 : a.rule.ruleId > b.rule.ruleId ? 1 : 0);
+  for (const input of inputs) validateRule(input.rule, channel);
+  const dataset = canonicalDataset(inputs);
+  const files = new Map<string, Buffer>();
+  const snapshot: Snapshot = { schemaVersion: 1, rules: [], evidence: [], provenance: [] };
+  const evidence = new Map<string, Buffer>();
+  const recordEvidence = async (path: string, expectedHash?: string) => {
+    assert(evidenceRoot, `${channel} requires --evidence-root containing reviewed evidence and original sources`);
+    safeRelative(path);
+    const bytes = evidence.get(path) ?? await readInside(evidenceRoot, path, 10_485_760);
+    if (expectedHash) assert(sha256(bytes) === expectedHash, `Provenance snapshot hash mismatch: ${path}`);
+    evidence.set(path, bytes);
+  };
+  for (const { bytes, rule } of inputs) {
+    const digest = sha256(bytes);
+    const path = `inputs/${digest}.json`;
+    files.set(path, bytes);
+    snapshot.rules.push({ ruleId: rule.ruleId, path, sha256: digest });
+    snapshot.provenance.push({ ruleId: rule.ruleId, sources: rule.provenance });
+    // Development does not silently assert evidence verification. If supplied, a
+    // development evidence root is checked with the same path/hash constraints.
+    if (channel !== 'development' || evidenceRoot) {
+      if (rule.authorization.evidenceRef) await recordEvidence(rule.authorization.evidenceRef);
+      if (rule.evidence.reportRef) await recordEvidence(rule.evidence.reportRef);
+      for (const source of rule.provenance) await recordEvidence(`sources/${source.contentSha256}`, source.contentSha256);
+    }
+  }
+  for (const [path, bytes] of [...evidence].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
+    files.set(`evidence/${path}`, bytes);
+    snapshot.evidence.push({ path, sha256: sha256(bytes), bytes: bytes.length });
+  }
+  const snapshotBytes = jsonBytes(snapshot);
+  const bloomBytes = bloomPlist(createBloom(dataset.keys, murmurSeed, 0.001));
+  assert(bloomBytes.length <= MAX_ARTIFACT_BYTES, 'Serialized Bloom exceeds the 1 MiB artifact cap');
+  const metadata: BuildMetadata = {
+    schemaVersion: 1, channel, exampleOnly: inputs.some(input => input.rule.exampleOnly),
+    engineProfile: ENGINE_PROFILE, ruleCount: inputs.length, keyCount: dataset.keys.length,
+    datasetHash: dataset.datasetHash, sourceSnapshotHash: sha256(snapshotBytes),
+    bloomCompiler: 'apple-sample-typescript-v1', murmurSeed, falsePositiveTolerance: 0.001,
+    fixtureStatus: 'not_executed_by_compiler',
+  };
+  files.set('dataset.json', dataset.bytes);
+  files.set('urls.txt', Buffer.from(`${dataset.keys.join('\n')}\n`, 'utf8'));
+  files.set('pir-input.txtpb', pirInput(dataset.keys));
+  files.set('bloom.plist', bloomBytes);
+  files.set('source-snapshot.json', snapshotBytes);
+  files.set('build.json', jsonBytes(metadata));
+  return { metadata, files };
+}
+
+export async function build(options: { rules: string; out: string; channel: Channel; murmurSeed?: number; evidenceRoot?: string }): Promise<Built> {
+  const inputs = await loadRules(options.rules, options.channel);
+  const built = await compile(inputs, options.channel, options.murmurSeed ?? 0, options.evidenceRoot);
+  await makeNewDirectory(options.out);
+  for (const [name, bytes] of built.files) await writeNew(options.out, name, bytes);
+  return built;
+}
+
+/** A build folder is untrusted input to signing. Re-run rule/evidence validation,
+ * reconstruct the canonical set, Bloom and PIR, and compare every generated byte.
+ */
+export async function loadAndVerifyBuild(root: string, channel: Channel): Promise<Built> {
+  const metadataBytes = await readInside(root, 'build.json', 65_536);
+  const metadata = object(strictJSON(metadataBytes), 'Build metadata');
+  exactKeys(metadata, ['schemaVersion', 'channel', 'exampleOnly', 'engineProfile', 'ruleCount', 'keyCount', 'datasetHash', 'sourceSnapshotHash', 'bloomCompiler', 'murmurSeed', 'falsePositiveTolerance', 'fixtureStatus'], 'Build metadata');
+  assert(channelOf(metadata.channel) === channel, 'Build channel cannot be promoted during signing; rebuild for the intended channel');
+  assert(typeof metadata.murmurSeed === 'number' && Number.isInteger(metadata.murmurSeed), 'Invalid build seed');
+  const snapshotBytes = await readInside(root, 'source-snapshot.json', 16_777_216);
+  assert(sha256(snapshotBytes) === metadata.sourceSnapshotHash, 'Source snapshot digest mismatch');
+  const snapshot = object(strictJSON(snapshotBytes, 16_777_216), 'Source snapshot');
+  exactKeys(snapshot, ['schemaVersion', 'rules', 'evidence', 'provenance'], 'Source snapshot');
+  assert(snapshot.schemaVersion === 1 && Array.isArray(snapshot.rules) && snapshot.rules.length > 0 && snapshot.rules.length <= 10_000 && Array.isArray(snapshot.evidence), 'Invalid snapshot inventory');
+  const inputs: RuleInput[] = [];
+  for (const item of snapshot.rules) {
+    const entry = object(item, 'Rule snapshot entry');
+    exactKeys(entry, ['ruleId', 'path', 'sha256'], 'Rule snapshot entry');
+    assert(typeof entry.path === 'string' && typeof entry.sha256 === 'string' && entry.path === `inputs/${entry.sha256}.json`, 'Invalid rule snapshot path');
+    const bytes = await readInside(root, entry.path, 1_048_576);
+    assert(sha256(bytes) === entry.sha256, 'Rule input digest mismatch');
+    const rule = validateRule(strictJSON(bytes), channel);
+    assert(rule.ruleId === entry.ruleId, 'Rule ID disagrees with snapshot');
+    inputs.push({ bytes, rule });
+  }
+  const evidenceRoot = channel !== 'development' || snapshot.evidence.length > 0 ? resolve(root, 'evidence') : undefined;
+  const built = await compile(inputs, channel, metadata.murmurSeed, evidenceRoot);
+  for (const [name, expected] of built.files) {
+    const bytes = await readInside(root, name, Math.max(expected.length, 1));
+    assert(bytes.equals(expected), `Build artifact differs from reconstructed inputs: ${name}`);
+  }
+  return built;
+}

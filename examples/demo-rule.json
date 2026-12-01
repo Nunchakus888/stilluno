@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "exampleOnly": true,
+  "ruleId": "demo.splash.001",
+  "engineProfile": "apple-ios26-default-v1",
+  "scope": "global",
+  "action": "deny",
+  "status": "candidate",
+  "match": {
+    "semantics": "apple_suburl",
+    "keys": [
+      "ads.example.invalid/splash"
+    ]
+  },
+  "provenance": [
+    {
+      "sourceId": "demo.authoring",
+      "sourceUrl": "https://source.example.invalid/demo-rule",
+      "sourceRevision": "example-only-not-a-real-source",
+      "contentSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseId": "LicenseRef-Pending"
+    }
+  ],
+  "authorization": {
+    "status": "pending",
+    "basis": "pending"
+  },
+  "evidence": {
+    "status": "pending",
+    "notes": "结构示例；尚未运行 Apple 引擎、真机匹配或广告效果测试。"
+  },
+  "testedAppRefs": [],
+  "fixtures": {
+    "mustDeny": [
+      "https://ads.example.invalid/splash"
+    ],
+    "mustAllow": [
+      "https://ads.example.invalid/content"
+    ]
+  },
+  "reason": "待评审开屏请求的结构示例。全部 .invalid 域名、摘要及证据均为占位，不可作为生产规则。"
+}
